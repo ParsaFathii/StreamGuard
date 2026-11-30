@@ -240,14 +240,14 @@ make sanitize  # C++ ASan/UBSan/LSan
 make e2e       # real-process: ingestor + sggen brute_force → verified detection + incident
 ```
 
-Actual results at time of writing (recorded during development, hardware:
-2-vCPU cloud sandbox):
+Actual results at time of writing (recorded during development on a
+2-vCPU cloud VM):
 
 - **Go:** all 15 packages pass `go test ./... -race` (unit, API httptest, RBAC
   matrix, lifecycle matrix, rule table tests, pipeline concurrency, SSE, ML
   determinism, LLM adapter fakes) + PostgreSQL integration suite in CI.
 - **C++:** 530 assertions, clean under AddressSanitizer + UBSan + LeakSan.
-  Benchmark (honest, 2-vCPU sandbox): 416k fully-validated events/s vs 1.13M/s
+  Benchmark (same 2-vCPU VM): 416k fully-validated events/s vs 1.13M/s
   naive-scan baseline — the cost of strict validation, quantified.
 - **Python:** 190 tests, identical results across 3 consecutive runs
   (determinism proof), byte-identical outputs across processes.
@@ -279,13 +279,13 @@ redaction in logs, prompt-injection-resistant AI, no secrets in the repo.
 | `INC` numbering after reset | incidents number sequentially from INC-000001 after a demo reset |
 | Postgres migration lock wait | another instance is migrating; it resolves itself |
 
-## Limitations (honest)
+## Limitations
 
 - In-memory Go store is non-durable; use PostgreSQL for persistence.
 - ML evaluation numbers are from synthetic labeled scenarios, not production
   traffic; they demonstrate reproducibility and method tradeoffs.
-- PostgreSQL integration tests require CI (or a local Postgres) — not run in
-  the sandbox used for development.
+- PostgreSQL integration tests require CI (or a local Postgres); they were
+  not run on the development machine.
 - The native C++ parser is an optional build-tag integration in the Go service;
   the default parser is pure Go.
 - Demo credentials are intentionally weak and labeled as such — the demo
